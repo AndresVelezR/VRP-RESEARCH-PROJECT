@@ -1,0 +1,7 @@
+build/
+__pycache__/
+*.pyc
+.vscode/
+src/instance.vrp
+src/mySolution.sol*
+src/cvrp_*.png

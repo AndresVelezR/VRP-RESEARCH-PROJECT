@@ -1,174 +1,57 @@
+# CVRP Solver Benchmark
 
-# Vehicle Routing Problem Solver
+Solves the **Capacitated Vehicle Routing Problem** (one depot, 199 customers, fleet of up to 20 vehicles with fixed
+capacity) with a **Hybrid Genetic Search** in C++17, seeded by classic constructive heuristics, plus a Python toolchain
+to generate instances, run the solver and plot the routes.
 
-## Overview
+![Routes found for the 199-customer instance](docs/cvrp-routes.png)
 
-The **Vehicle Routing Problem Solver** is a C++-based system designed to tackle the Capacitated Vehicle Routing Problem (CVRP) involving a depot and up to 200 customer nodes using fixed-capacity vehicles. It implements:
+*Example run: 17 routes, total cost 10 953, found in 10 seconds on a laptop CPU.*
 
-- **Hybrid Genetic Search (HGS)** with preprocessing and postprocessing
-- **Nearest Neighbor + Clarke and Wright Savings + 2-OPT**
-- **Google OR-Tools with Guided Local Search (GLS)**
+## What's inside
 
-This solver was built as part of an academic research project comparing different CVRP strategies for speed and solution quality.
+- **Hybrid Genetic Search (HGS)** with advanced diversity control and the SWAP\* neighbourhood, based on Vidal's HGS-CVRP.
+- **Initial population seeds** (`src/Program/InitialSeeds.cpp`): Nearest Neighbor, Clarke & Wright savings and random
+  keys, so the genetic search starts from good, diverse solutions.
+- **Instance generator** (`generate_instance.py`): converts a raw coordinate list (`Coord.txt`) into a VRPLIB `.vrp` file.
+- **Route visualisation** (`generate_chart.py`): overall map plus one subplot per vehicle.
+- **Run manager** (`main.py`): menu to build, generate, solve and plot in one place.
 
----
+## Quick start
 
-## Features
-
-- ✅**Hybrid Genetic Search (HGS)**
-  - Metaheuristic-based solver
-  - Preprocessing: *Nearest Neighbor* and *Clarke & Wright Savings*
-  - Postprocessing: *2-OPT* local search
-  - Scales up to 200 customers and supports flexible fleet sizes
-
-- ⚡ **Greedy Heuristics**
-  - *Nearest Neighbor* algorithm
-  - Enhanced with *2-OPT* to improve route efficiency
-
-- 🤖 **OR-Tools GLS**
-  - Uses Google's optimization suite for robust and competitive solutions
-
-- 🧩 **Flexible Input**
-  - Supports `.vrp` (VRPLIB format) and `Coord.txt` (raw coordinate list)
-
----
-
-## Project Structure
-
-```
-
-research\_project/
-├── src/
-│   ├── hgs/
-│   │   ├── HGS-CVRP/              # HGS-based CVRP solver
-│   │   │   ├── Program/           # Source code: Params.cpp, Genetic.cpp, etc.
-│   │   │   ├── Coord.txt          # Input file (coordinates)
-│   │   │   ├── CMakeLists.txt     # Build file
-│   │   ├── HGS-CW-NN-2OPT/        # NN + CW + 2-OPT implementation
-│   ├── or-tools-gls/
-│   │   ├── vrp\_solution.cpp       # OR-Tools solver
-│   │   ├── nearest\_n.cpp          # Nearest Neighbor algorithm
-│   │   ├── ver\_second\_solution.cpp # Optional verification code
-│   │   ├── txt/                   # Input/output directory
-│   │   ├── CMakeLists.txt         # Build file
-├── README.md                      # Documentation
-└── LICENSE                        # MIT License
-
-````
-
----
-
-## Installation
-
-### Prerequisites
-
-- **C++17 Compiler** (GCC, Clang, MSVC)
-- **CMake >= 3.15**
-- **Google OR-Tools** (for `or-tools-gls` only)
-
----
-
-### Build Instructions
-
-#### Clone the Repository
+Requirements: a C++17 compiler, CMake ≥ 3.15, Python 3 with `numpy` and `matplotlib`.
 
 ```bash
-git clone https://github.com/your-username/research_project.git
-cd research_project
-````
+git clone https://github.com/AndresVelezR/cvrp-solver-benchmark.git
+cd cvrp-solver-benchmark/src
+pip install numpy matplotlib
 
-#### Build the HGS CVRP Solver
+python3 main.py          # 1 build · 2 generate instance · 3 solve · 4 charts
+```
+
+Or step by step:
 
 ```bash
-cd src/hgs/HGS-CVRP
-mkdir build
-cd build
-cmake ..
-make
+mkdir -p build && cd build && cmake .. && make && cd ..
+python3 generate_instance.py
+./build/hgs_cvrp instance.vrp mySolution.sol -veh 20 -t 10 -seed 1
+python3 generate_chart.py   # writes cvrp_routes.png and cvrp_routes_by_vehicle.png
 ```
 
-#### Build the OR-Tools + NN Implementations
+Useful solver flags: `-t <seconds>` time limit, `-veh <n>` fleet size, `-seed <n>` reproducible runs.
 
-```bash
-cd ../../../or-tools-gls
-mkdir build
-cd build
-cmake ..
-make
-```
+## Input format
 
----
+- `Coord.txt`: one `x y` pair per line, depot first.
+- `Dist.txt`: full distance matrix (kept for reference; the solver computes Euclidean distances from the coordinates).
+- Any standard VRPLIB `.vrp` file also works with `hgs_cvrp`.
 
-## Input Files
+## Results
 
-### Formats
+The study compared this HGS setup against Nearest Neighbor + 2-opt and Google OR-Tools with Guided Local Search on the
+same instances. HGS gave the lowest total distance; the greedy heuristic was fastest but produced noticeably longer routes.
 
-* `Coord.txt`: One line per node (depot first), with `x y` coordinates
-* `.vrp`: Standard VRPLIB files with node coords, demands, and capacity
+## Credits
 
-### Where to Place Inputs
-
-| Solver        | Input Location          |
-| ------------- | ----------------------- |
-| HGS           | `src/hgs/HGS-CVRP/`     |
-| NN / OR-Tools | `src/or-tools-gls/txt/` |
-
----
-
-## Usage
-
-### HGS Solver
-
-```bash
-cd src/hgs/HGS-CVRP/build
-./hgs_cvrp -i ../Coord.txt -o solution.txt -v
-```
-
-### OR-Tools GLS
-
-```bash
-cd src/or-tools-gls/build
-./vrp_solution
-```
-
-### Nearest Neighbor + 2-OPT
-
-```bash
-cd src/or-tools-gls/build
-./nearest_n
-```
-
----
-
-## Example Output
-
-```bash
-$ ./hgs_cvrp -i test_instance.vrp -o solution.txt -v
------ INSTANCE SUCCESSFULLY LOADED WITH 199 CLIENTS AND 20 VEHICLES
-Total Distance: 11872.0 meters
-Route for vehicle 0: 0 -> 12 -> 31 -> 45 -> 0
-...
-
-$ ./vrp_solution
-Total Distance: 12345.0 meters
-Route for vehicle 1: 0 -> 8 -> 24 -> 50 -> 0
-...
-
-$ ./nearest_n
-Total Distance: 13478.0 meters
-Route for vehicle 2: 0 -> 1 -> 2 -> 3 -> 0
-...
-```
-
----
-
-## Contributors
-
-* **Andrés Vélez Rendón**
-* **Samuel Andrés Ariza Gómez**
-
-
-```
-```
-
-
+Solver core: [HGS-CVRP](https://github.com/vidalt/HGS-CVRP) by Thibaut Vidal (MIT, see `THIRD_PARTY_NOTICES.md`).
+Built with Samuel Ariza.

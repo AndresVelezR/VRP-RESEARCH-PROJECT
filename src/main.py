@@ -1,3 +1,4 @@
+import shutil
 import subprocess
 import os
 import sys
@@ -53,7 +54,9 @@ class CVRPManager:
     def clean_build(self):
         """Cleans the contents of the build directory."""
         print(f"Cleaning content of: {self.build_dir}")
-        return self._run_command(['rm', '-rf', '*'], cwd=self.build_dir)
+        shutil.rmtree(self.build_dir, ignore_errors=True)
+        os.makedirs(self.build_dir, exist_ok=True)
+        return True
 
     def run_cmake(self):
         """Runs cmake inside the build directory."""

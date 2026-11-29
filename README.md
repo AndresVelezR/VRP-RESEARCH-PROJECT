@@ -46,10 +46,11 @@ Useful solver flags: `-t <seconds>` time limit, `-veh <n>` fleet size, `-seed <n
 - `Dist.txt`: full distance matrix (kept for reference; the solver computes Euclidean distances from the coordinates).
 - Any standard VRPLIB `.vrp` file also works with `hgs_cvrp`.
 
-## Results
+## Background
 
-The study compared this HGS setup against Nearest Neighbor + 2-opt and Google OR-Tools with Guided Local Search on the
-same instances. HGS gave the lowest total distance; the greedy heuristic was fastest but produced noticeably longer routes.
+The project started as a comparison of CVRP strategies for speed and solution quality: this HGS setup, Nearest
+Neighbor + 2-opt, and Google OR-Tools with Guided Local Search. This repository keeps the HGS pipeline; the other two
+implementations are not included.
 
 ## Credits
 
